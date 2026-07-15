@@ -19,7 +19,7 @@ import com.shop.service.MemberService;
 @RequestMapping(value = "/member")
 public class MemberController {
 	
-		private static final Logger logger = LoggerFactory.getLogger(ShopController.class);
+		private static final Logger logger = LoggerFactory.getLogger(MemberController.class);
 		
 		@Autowired
 		MemberService memberservice; 

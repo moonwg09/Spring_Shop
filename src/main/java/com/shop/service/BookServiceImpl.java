@@ -1,13 +1,20 @@
 package com.shop.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.shop.mapper.AdminMapper;
+import com.shop.mapper.AttachMapper;
 import com.shop.mapper.BookMapper;
+import com.shop.model.AttachImageVO;
 import com.shop.model.BookVO;
+import com.shop.model.CateFilterDTO;
+import com.shop.model.CateVO;
 import com.shop.model.Criteria;
+import com.shop.model.SelectDTO;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -19,16 +26,49 @@ public class BookServiceImpl implements BookService {
 	@Autowired
 	private BookMapper bookMapper;
 	
+	@Autowired
+	private AttachMapper attachMapper;
+	
+	@Autowired
+	private AdminMapper adminMapper;
+	
 	/* 상품 검색 */
 	@Override
 	public List<BookVO> getGoodsList(Criteria cri) {
 		
 		log.info("getGoodsList().......");
 		
-		return bookMapper.getGoodsList(cri);
+		String type = cri.getType();
+		String[] typeArr = type.split("");
+		String[] authorArr = bookMapper.getAuthorIdList(cri.getKeyword());
+		
+		if(type.equals("A") || type.equals("AC") || type.equals("AT") || type.equals("ACT")) {
+			if(authorArr.length == 0) {
+				return new ArrayList();
+			}
+		}
+		
+		for(String t : typeArr) {
+			if(t.equals("A")) {
+				cri.setAuthorArr(authorArr);
+			}
+		}
+		
+		List<BookVO> list = bookMapper.getGoodsList(cri);
+		
+		list.forEach(book -> {
+			
+			int bookId = book.getBookId();
+			
+			List<AttachImageVO> imageList = attachMapper.getAttachList(bookId);
+			
+			book.setImageList(imageList);
+		});
+		
+		return list;
 	}
 
-	/* 사품 총 갯수 */
+	/* 상품 총 갯수 */
 	@Override
 	public int goodsGetTotal(Criteria cri) {
 		
@@ -37,4 +77,91 @@ public class BookServiceImpl implements BookService {
 		return bookMapper.goodsGetTotal(cri);
 		
 	}
+	
+	/* 국내 카테고리 리스트 */
+	@Override
+	public List<CateVO> getCateCode1() {
+		
+		log.info("getCateCode1()........");
+		
+		return bookMapper.getCateCode1();
+	}
+	
+	/* 외국 카테고리 리스트 */
+	@Override
+	public List<CateVO> getCateCode2() {
+		
+		log.info("getCateCode2()........");
+		
+		return bookMapper.getCateCode2();
+	}
+	
+	/* 검색결과 카테고리 필터 정보 */
+	@Override
+	public List<CateFilterDTO> getCateInfoList(Criteria cri){
+		
+		List<CateFilterDTO> filterInfoList = new ArrayList<CateFilterDTO>();
+		
+		String[] typeArr = cri.getType().split("");
+		String [] authorArr;
+		
+		for(String type : typeArr) {
+			if(type.equals("A")){
+				authorArr = bookMapper.getAuthorIdList(cri.getKeyword());
+				if(authorArr.length == 0) {
+					return filterInfoList;
+				}
+			}
+		}
+		
+		String[] cateList = bookMapper.getCateList(cri);
+		
+		String tempCateCode = cri.getCateCode();
+		
+		for(String cateCode : cateList) {
+			cri.setCateCode(cateCode);
+			CateFilterDTO filterInfo = bookMapper.getCateInfo(cri);
+			filterInfoList.add(filterInfo);
+		}
+		
+		cri.setCateCode(tempCateCode);
+		
+		return filterInfoList;
+	}
+	
+	@Override
+	public BookVO getGoodsInfo(int bookId) {
+		
+		BookVO goodsInfo = bookMapper.getGoodsInfo(bookId);
+		goodsInfo.setImageList(adminMapper.getAttachInfo(bookId));
+		
+		return goodsInfo;
+	}
+	
+	@Override
+	public BookVO getBookIdName(int bookId) {
+		
+		return bookMapper.getBookIdName(bookId);
+	}
+	
+	@Override
+	public List<SelectDTO> likeSelect() {
+		
+		List<SelectDTO> list = bookMapper.likeSelect();
+		
+		list.forEach(dto -> {
+			
+			int bookId = dto.getBookId();
+			
+			List<AttachImageVO> imageList = attachMapper.getAttachList(bookId);
+			
+			dto.setImageList(imageList);
+			
+		});				
+		
+		
+		return list;
+	}
+	
+	
 }

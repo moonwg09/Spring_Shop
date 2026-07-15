@@ -18,21 +18,18 @@ public class BookMapperTests {
 	@Autowired
 	private BookMapper mapper;
 	
+	/* 상품 정보 */
 	@Test
-	public void getGoodsListTest() {
-		
-		Criteria cri = new Criteria();
-		// 테스트 키워드
-		//cri.setKeyword("test");
-		System.out.println("cri : " + cri);
-		
-		List<BookVO> list = mapper.getGoodsList(cri);
-		System.out.println("list : " + list);
-		
-		System.out.println("==========");
-		int goodsTotal = mapper.goodsGetTotal(cri);
-		System.out.println("totla : " + goodsTotal);
+	public void getGoodsInfo() {
+		int bookId = 26124;
+		BookVO goodsInfo = mapper.getGoodsInfo(bookId);
+		System.out.println("===========================");
+		System.out.println(goodsInfo);
+		System.out.println("===========================");
 		
 	}
+	
+	
+	
 	
 }

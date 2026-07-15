@@ -17,4 +17,10 @@ public class MemberServiceImpl implements MemberService {
 	public MemberVO memberLogin(MemberVO member) throws Exception {
 		return membermapper.memberLogin(member);
 	}
+	
+	@Override
+	public MemberVO getMemberInfo(String memberId) {
+		
+		return membermapper.getMemberInfo(memberId);
+	}
 }
